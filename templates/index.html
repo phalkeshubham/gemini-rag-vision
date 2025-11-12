@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RAG + OCR AI System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="card">
+    <h2>Upload PDF for RAG</h2>
+    <form id="docForm" enctype="multipart/form-data">
+        <input type="file" name="document" required>
+        <button type="submit">Upload</button>
+    </form>
+    <p id="docMsg"></p>
+</div>
+<div id="spinnerDoc" class="spinner"></div>
+
+<div class="card">
+    <h2>Upload Image for OCR</h2>
+    <form id="imgForm" enctype="multipart/form-data">
+        <input type="file" name="image" required>
+        <button type="submit">Extract Text</button>
+    </form>
+    <pre id="imgText"></pre>
+</div>
+<div id="spinnerImg" class="spinner"></div>
+
+<div class="card">
+    <h2>Ask Any Question</h2>
+    <form id="qaForm">
+        <input type="text" name="question" placeholder="Ask here..." required>
+
+        <select name="source">
+            <option value="both">Use Both</option>
+            <option value="doc">Only Document</option>
+            <option value="image">Only Image</option>
+        </select>
+
+        <button type="submit">Ask</button>
+    </form>
+    <p id="answer"></p>
+</div>
+<div id="spinnerAsk" class="spinner"></div>
+
+<script>
+async function handleForm(e, url, outputField, button, spinner) {
+    e.preventDefault();
+
+    button.disabled = true;
+    spinner.classList.add("active");
+    outputField.innerText = "Processing...";
+
+    const res = await fetch(url, { method: "POST", body: new FormData(e.target) });
+    const data = await (res.headers.get("content-type").includes("application/json") ? res.json() : res.text());
+
+    spinner.classList.remove("active");
+    button.disabled = false;
+
+    if (typeof data === "string") {
+        outputField.innerText = data;
+    } else {
+        outputField.innerText = data.text || data.answer || "Done ✅";
+    }
+}
+
+document.getElementById("docForm").onsubmit = (e) =>
+    handleForm(e, "/upload_doc", document.getElementById("docMsg"), e.target.querySelector("button"), document.getElementById("spinnerDoc"));
+
+document.getElementById("imgForm").onsubmit = (e) =>
+    handleForm(e, "/analyze", document.getElementById("imgText"), e.target.querySelector("button"), document.getElementById("spinnerImg"));
+
+document.getElementById("qaForm").onsubmit = (e) =>
+    handleForm(e, "/ask", document.getElementById("answer"), e.target.querySelector("button"), document.getElementById("spinnerAsk"));
+</script>
+
+</body>
+</html>

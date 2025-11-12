@@ -1,0 +1,7 @@
+Flask
+google-generativeai
+Werkzeug
+python-dotenv
+faiss-cpu
+langchain-community
+PyPDF2

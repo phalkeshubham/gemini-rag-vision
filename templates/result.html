@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Results</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="card">
+    <h2>Extracted Text </h2>
+    <img src="/uploads/{{ filename }}" width="300">
+
+    <pre>{{ text }}</pre>
+
+    <form id="qaForm">
+        <input type="hidden" name="image_name" value="{{ filename }}">
+        <input type="text" name="question" placeholder="Ask a question…" required>
+        <button type="submit">Ask</button>
+    </form>
+
+    <p id="answer"></p>
+</div>
+
+<script>
+document.getElementById("qaForm").onsubmit = async function(e){
+    e.preventDefault();
+    const formData = new FormData(this);
+    const res = await fetch("/ask", { method: "POST", body: formData });
+    const ans = await res.text();
+    document.getElementById("answer").innerText = ans;
+};
+</script>
+</body>
+</html>
